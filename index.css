@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-void text-slate-100 font-arabic antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(109, 40, 217, 0.28), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(56, 189, 248, 0.1), transparent),
+      radial-gradient(ellipse 60% 40% at 5% 90%, rgba(245, 185, 66, 0.06), transparent);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-violet-glow/40 text-white;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-void-soft;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-violet-deep/60 rounded-full;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply bg-void-card/80 border border-void-edge rounded-2xl shadow-inset backdrop-blur-sm;
+  }
+  .clip-notch {
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  }
+  .btn-war {
+    @apply relative font-bold rounded-xl px-5 py-2.5 transition-all duration-200 active:scale-95 border;
+  }
+  .btn-war-primary {
+    @apply btn-war bg-gradient-to-l from-violet-deep to-violet-glow border-violet-glow/50 text-white hover:shadow-neon;
+  }
+  .btn-war-gold {
+    @apply btn-war bg-gradient-to-l from-amber-600 to-neon-gold border-neon-gold/60 text-void-soft hover:shadow-gold;
+  }
+  .btn-war-ghost {
+    @apply btn-war bg-white/5 border-void-edge text-slate-300 hover:bg-white/10 hover:text-white;
+  }
+  .stat-chip {
+    @apply flex items-center gap-2 rounded-lg bg-white/5 border border-void-edge px-3 py-1.5 text-sm;
+  }
+  .hex-grid-bg {
+    background-image: linear-gradient(rgba(168, 85, 247, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168, 85, 247, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
+
+.num-latin {
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
