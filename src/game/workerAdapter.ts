@@ -6,7 +6,7 @@ import type { BattleEvent, GameEvent, Player, Team } from './types';
  * لا توجد أسرار أو مفاتيح خاصة داخل الواجهة.
  */
 
-export const WORKER_BASE = 'https://square-rice-512e.marchalchemsou.workers.dev';
+export const WORKER_BASE = 'https://vadeq-events-max-server.onrender.com';
 
 export interface WorkerPublicPayload {
   event: {
