@@ -1,3 +1,4 @@
+
 import type { BattleEvent, GameEvent, Player, Team } from './types';
 
 /**
@@ -6,6 +7,7 @@ import type { BattleEvent, GameEvent, Player, Team } from './types';
  */
 
 export const WORKER_BASE = 'https://vadeq-events-max-server.onrender.com';
+const ADMIN_TOKEN_KEY = 'vadeq_admin_token';
 
 export interface WorkerPublicPayload {
   event: {
@@ -253,7 +255,6 @@ export class WorkerClient {
     }
   }
 
-  
   async health(): Promise<{ ok: boolean }> {
     return this.req('/api/health');
   }
@@ -293,21 +294,62 @@ export class WorkerClient {
   }
 
   async adminLogin(credentials: Record<string, string>): Promise<void> {
-    await this.req('/api/login', {
+    const result = await this.req<{
+      success?: boolean;
+      token?: string;
+    }>('/api/admin/login', {
       method: 'POST',
       body: JSON.stringify(credentials),
     });
+
+    if (
+      !result?.success ||
+      typeof result.token !== 'string' ||
+      !result.token
+    ) {
+      throw new Error('استجابة تسجيل الدخول غير صالحة');
+    }
+
+    sessionStorage.setItem(ADMIN_TOKEN_KEY, result.token);
+  }
+
+  async adminCheckSession(): Promise<boolean> {
+    const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+
+    if (!token) {
+      return false;
+    }
+
+    try {
+      await this.req('/api/admin/me', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return true;
+    } catch {
+      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      return false;
+    }
   }
 
   async adminLogout(): Promise<void> {
-    await this.req('/api/logout', {
-      method: 'POST',
-    });
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
   }
 
   async adminData(action: Record<string, unknown>): Promise<unknown> {
+    const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+
+    if (!token) {
+      throw new Error('سجّل الدخول إلى الإدارة أولاً');
+    }
+
     return this.req('/api/admin/data', {
       method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify(action),
     });
   }
