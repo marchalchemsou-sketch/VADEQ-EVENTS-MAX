@@ -211,6 +211,35 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
+  // التحقق من جلسة الإدارة عند فتح الموقع
+  useEffect(() => {
+    let active = true;
+
+    if (DEMO) {
+      setIsAdmin(false);
+
+      return () => {
+        active = false;
+      };
+    }
+
+    worker.adminCheckSession()
+      .then((valid) => {
+        if (active) {
+          setIsAdmin(valid);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setIsAdmin(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const girlsPlayers = useMemo(
     () => players.filter((player) => player.team === 'girls'),
     [players],
@@ -339,14 +368,24 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  // تسجيل الدخول والتحقق من صلاحية الجلسة
   const adminLogin = useCallback(
     async (credentials: Record<string, string>) => {
       await worker.adminLogin(credentials);
+
+      const valid = await worker.adminCheckSession();
+
+      if (!valid) {
+        setIsAdmin(false);
+        throw new Error('تعذر التحقق من جلسة الإدارة');
+      }
+
       setIsAdmin(true);
     },
     [],
   );
 
+  // تسجيل الخروج وحذف جلسة الإدارة المحلية
   const adminLogout = useCallback(async () => {
     await worker.adminLogout();
     setIsAdmin(false);
@@ -356,10 +395,14 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
     async (action: AdminAction) => {
       if (DEMO) return;
 
+      if (!isAdmin) {
+        throw new Error('جلسة الإدارة غير صالحة، سجّل الدخول مجدداً');
+      }
+
       await worker.adminData({ ...action });
       refresh();
     },
-    [refresh],
+    [refresh, isAdmin],
   );
 
   const pushBattleEvent = useCallback(
