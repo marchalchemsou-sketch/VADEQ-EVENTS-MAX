@@ -1,4 +1,3 @@
-
 import type { BattleEvent, GameEvent, Player, Team } from './types';
 
 /**
@@ -254,17 +253,40 @@ export class WorkerClient {
     }
   }
 
+  
   async health(): Promise<{ ok: boolean }> {
-    return this.req('/health');
+    return this.req('/api/health');
   }
 
   async getPublic(): Promise<WorkerPublicPayload> {
-    const payload: unknown = await this.req('/api/public');
+    const raw = await this.req<any>('/api/public');
+
+    if (!raw?.event) {
+      throw new Error('بيانات الفعالية غير موجودة في السيرفر');
+    }
+
+    const ev = raw.event;
+
+    const payload: WorkerPublicPayload = {
+      event: {
+        id: String(ev.id),
+        title: String(ev.name ?? ''),
+        description: String(ev.data?.tagline ?? ''),
+        registrationOpen: Boolean(ev.registration_open),
+        createdAt: String(ev.created_at ?? ''),
+        scores: {
+          girls: Number(ev.girls_score ?? 0),
+          boys: Number(ev.boys_score ?? 0),
+        },
+      },
+      participants: Array.isArray(raw.participants)
+        ? raw.participants
+        : [],
+      logs: Array.isArray(raw.logs) ? raw.logs : [],
+    };
 
     if (!isPublicPayload(payload)) {
-      throw new Error(
-        'استجابة /api/public لا تطابق بنية بيانات الفعالية المتوقعة',
-      );
+      throw new Error('بيانات الفعالية غير مكتملة');
     }
 
     return payload;
