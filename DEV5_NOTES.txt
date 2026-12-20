@@ -1,0 +1,18 @@
+VADEQ EVENTS MAX - Dev 5
+
+Changes based on Dev 4:
+- Hardened Worker response parsing: supports empty successful responses and reports malformed JSON clearly.
+- Improved Worker error messages by extracting server error/message fields when available.
+- Strengthened /api/public payload validation and rejects duplicate participant IDs.
+- Made player numbering order deterministic when assignedAt values are invalid or equal.
+- Event player count now reflects the actual number of participants returned by the Worker.
+- Disabled false target selection in the battlefield when there is no server-provided current player.
+- Shop and player card no longer silently select the first participant as the current player.
+- Admin logout now reports server failure instead of pretending logout succeeded.
+- Removed the nonfunctional boss attack button that only wrote a local demo log.
+
+Important limitations:
+- The ZIP contains the React/Vite frontend only; it does not contain the Cloudflare Worker source.
+- The existing Worker public response does not expose a current turn, combat state, player statistics, inventory, box, quest, shop, boss, or season state.
+- Real chat-number attacks (e.g. a viewer posting "05" in Kick chat), turn timers, kill resolution, revives, inventory and rewards cannot be completed safely from this frontend ZIP alone. They require the Worker source and verified server-side API/event handling.
+- npm ci timed out in this environment, so a full TypeScript/build test could not be completed. Do not treat this package as build-verified.
