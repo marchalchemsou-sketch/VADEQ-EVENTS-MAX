@@ -26,6 +26,7 @@ export interface WorkerPublicPayload {
     username: string;
     team: Team;
     assignedAt: string;
+    avatarUrl?: string | null;
   }[];
   logs: {
     message: string;
@@ -87,7 +88,10 @@ export function mapParticipantsToPlayers(
     name: p.username,
     team: p.team,
     kickUsername: p.username,
-    avatarUrl: `https://files.kick.com/images/user/${encodeURIComponent(p.id)}/profile`,
+
+    // استخدام رابط الصورة الحقيقي القادم من السيرفر
+    avatarUrl: p.avatarUrl || undefined,
+
     level: 1,
     xp: 0,
     coins: 0,
@@ -142,7 +146,10 @@ function isPublicPayload(value: unknown): value is WorkerPublicPayload {
       typeof p.username === 'string' &&
       p.username.length > 0 &&
       (p.team === 'girls' || p.team === 'boys') &&
-      typeof p.assignedAt === 'string',
+      typeof p.assignedAt === 'string' &&
+      (p.avatarUrl === undefined ||
+        p.avatarUrl === null ||
+        typeof p.avatarUrl === 'string'),
   ) &&
     new Set(data.participants.map((p) => p.id)).size ===
       data.participants.length;
